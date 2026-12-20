@@ -57,12 +57,14 @@ FlClash 新版已切换为 Concord 内核，Concord 不读取的参数已从 con
 
 | 分类     | 功能                                                                                                                                                                    |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 策略组   | 内置多个分流策略组，每个都可单独开关，根据节点自动生成地区策略组（地区组同样可单独开关，关闭后其节点归入其他节点），可选择地区自动选择、地区智能选择（Concord 版）、手动选择及高 / 低倍率组、家宽组 |
+| 策略组   | 内置多个分流策略组，每个都可单独开关，根据节点自动生成地区策略组（地区组同样可单独开关，关闭后其节点归入其他节点），可选择地区自动选择、地区智能选择（Concord 版）、手动选择及高倍率组、0.1x 和 0.01x 节点组及家宽组 |
 | 节点处理 | 过滤高倍率、低倍率及非地区节点，可统一设置 IPv4 / IPv6 优先                                                                                                             |
 | 分流     | 可将全部节点加入分流策略组，也可启用极简国内外分流模式                                                                                                                  |
 | 网络     | 可选屏蔽代理 QUIC 流量                                                                                                                                                  |
 | 高级     | 支持自定义节点与链式代理                                                                                                                                                |
 | 兼容     | 自动处理节点 hosts 映射及机场私有 DNS                                                                                                                                   |
+
+`0.1x 节点`和`0.01x 节点`按节点名称中标注的倍率分组，支持 `0.1x`、`x0.01`、`0.1倍` 等写法。
 
 ### 使用方法（脚本）
 
@@ -73,7 +75,7 @@ FlClash 新版已切换为 Concord 内核，Concord 不读取的参数已从 con
 [mihomoScript.js](/Script/mihomoScript.js)，复制下面这个链接使用👇👇👇
 
 ```text
-https://raw.githubusercontent.com/AIsouler/MyClash/main/Script/mihomoScript.js
+https://raw.githubusercontent.com/fplj-fplj/MyClash/main/Script/mihomoScript.js
 ```
 
 - **精简版**
@@ -81,7 +83,7 @@ https://raw.githubusercontent.com/AIsouler/MyClash/main/Script/mihomoScript.js
 [Script.js](/Script/Script.js)，复制下面这个链接使用👇👇👇
 
 ```text
-https://raw.githubusercontent.com/AIsouler/MyClash/main/Script/Script.js
+https://raw.githubusercontent.com/fplj-fplj/MyClash/main/Script/Script.js
 ```
 
 |                                                                                   |
@@ -109,7 +111,7 @@ https://raw.githubusercontent.com/AIsouler/MyClash/main/Script/Script.js
 [mihomoConfig.yaml](/Config/mihomoConfig.yaml)，复制下面这个链接使用👇👇👇
 
 ```text
-https://raw.githubusercontent.com/AIsouler/MyClash/main/Config/mihomoConfig.yaml
+https://raw.githubusercontent.com/fplj-fplj/MyClash/main/Config/mihomoConfig.yaml
 ```
 
 - **精简版**
@@ -117,7 +119,7 @@ https://raw.githubusercontent.com/AIsouler/MyClash/main/Config/mihomoConfig.yaml
 [mihomoConfigLite.yaml](/Config/mihomoConfigLite.yaml)，复制下面这个链接使用👇👇👇
 
 ```text
-https://raw.githubusercontent.com/AIsouler/MyClash/main/Config/mihomoConfigLite.yaml
+https://raw.githubusercontent.com/fplj-fplj/MyClash/main/Config/mihomoConfigLite.yaml
 ```
 
 ---

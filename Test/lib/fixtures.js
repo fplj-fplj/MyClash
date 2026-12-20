@@ -69,6 +69,8 @@ function typicalSubscription() {
       // --- 台湾（全量版地区）---
       { name: '🇹🇼 台湾 01', type: 'vmess', server: 'tw1.example.com', port: 443, uuid: 'z', alterId: 0 },
       // --- 低倍率节点 ---
+      { name: '日本 0.1x', type: 'ss', server: '192.0.2.11', port: 443, cipher: 'aes-256-gcm', password: 'x' },
+      { name: 'x0.01 香港', type: 'ss', server: '192.0.2.12', port: 443, cipher: 'aes-256-gcm', password: 'x' },
       { name: '日本 0.3x 流量', type: 'ss', server: '1.2.3.7', port: 443, cipher: 'aes-256-gcm', password: 'x' },
       { name: '0.5倍 香港', type: 'ss', server: '1.2.3.8', port: 443, cipher: 'aes-256-gcm', password: 'x' },
       // --- 高倍率节点 ---

@@ -43,10 +43,23 @@ function runUnitTests(h, api) {
       h.assert(matched(name).includes(region), `${name} 应识别为 ${region}`);
     }
   });
-  h.test('日本 0.3x 流量 → 低倍率节点 + 日本', () => {
-    const n = matched('日本 0.3x 流量');
-    h.assert(n.includes('低倍率节点'));
-    h.assert(n.includes('日本'));
+  h.test('0.1x 与 0.01x 分别归组，支持倍率符号写法与尾随零', () => {
+    for (const [name, group] of [
+      ['日本 0.1x 流量', '0.1x 节点'],
+      ['日本 X0.1', '0.1x 节点'],
+      ['日本 0.100 ×', '0.1x 节点'],
+      ['日本 0.01x 流量', '0.01x 节点'],
+      ['日本 × 0.010', '0.01x 节点'],
+      ['日本 0.01倍', '0.01x 节点'],
+    ]) {
+      h.assertDeep(matched(name), ['日本', group], name);
+    }
+  });
+  h.test('其它倍率、小数编号和低倍率关键词不会命中两个指定倍率组', () => {
+    for (const name of ['0.1', '10.1x', '0.1x86', '0.11x', 'x0.011', '0.3x', '0.5倍', '低倍 免费']) {
+      const groups = matched(name);
+      h.assert(!groups.includes('0.1x 节点') && !groups.includes('0.01x 节点'), name);
+    }
   });
   h.test('香港 2x 速率 → 高倍率节点 + 香港', () => {
     const n = matched('香港 2x 速率');
@@ -55,8 +68,8 @@ function runUnitTests(h, api) {
   });
   h.test('无地区关键词 → 空结果', () => h.assertEqual(matched('随便测试名称').length, 0));
   h.test('夹零宽字符不影响倍率匹配', () => {
-    const n = matched('\u200B日本\u200B 0.3\u200Bx 流量');
-    h.assert(n.includes('低倍率节点'), '应识别为低倍率节点');
+    const n = matched('\u200B日本\u200B 0.01\u200Bx 流量');
+    h.assert(n.includes('0.01x 节点'), '应识别为 0.01x 节点');
     h.assert(n.includes('日本'));
   });
   h.test('家宽/住宅/原生IP/家庭宽带/ISP/RES → 家宽节点', () => {

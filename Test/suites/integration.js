@@ -4,6 +4,10 @@ const { withOptions } = require('../lib/options');
 
 const groupByName = (groups, name) => groups.find((g) => g.name === name);
 const proxyNames = (proxies) => proxies.map((p) => p.name);
+const splitLowRateGroups = [
+  { name: '0.1x 节点', proxyName: '🇯🇵 日本 0.1x', region: '日本' },
+  { name: '0.01x 节点', proxyName: '🇭🇰 x0.01 香港', region: '香港' },
+];
 
 /**
  * 集成测试：直接调用 main() 对模拟订阅进行覆写并断言输出。
@@ -644,21 +648,46 @@ function runIntegrationTests(h, api, fx, loadScript, script) {
       h.assert(groupByName(out['proxy-groups'], '日本'), '日本组仍应存在');
     }),
   );
-  h.test('过滤低倍率节点=true → 移除低倍率节点及组', () =>
+  h.test('0.1x、0.01x 分别生成倍率组及自动选择组，并保留地区归类', () => {
+    const out = api.main(fx.typicalSubscription());
+    const groups = out['proxy-groups'];
+    const defaultGroup = groupByName(groups, '默认代理');
+    h.assert(!groups.some((g) => g.name === '低倍率节点' || g.name.startsWith('低倍率节点-')), '原低倍率组已替换');
+    for (const { name, proxyName, region } of splitLowRateGroups) {
+      const group = groupByName(groups, name);
+      const autoName = `${name}-自动选择`;
+      const auto = groupByName(groups, autoName);
+      h.assertEqual(group?.type, 'select', name);
+      h.assert(
+        group.proxies.includes(autoName) && group.proxies.includes(proxyName),
+        `${name} 应包含对应自动选择组及节点`,
+      );
+      h.assertEqual(auto?.type, 'url-test', autoName);
+      h.assertDeep(auto.proxies, [proxyName], `${autoName} 仅包含对应倍率节点`);
+      h.assert(defaultGroup.proxies.includes(name), `默认代理应包含 ${name}`);
+      h.assert(groupByName(groups, region).proxies.includes(proxyName), `${proxyName} 应保留地区归类`);
+    }
+  });
+  h.test('过滤低倍率节点=true → 按原范围过滤并移除两个倍率组', () =>
     withOptions(api, { 过滤低倍率节点: true }, () => {
       const out = api.main(fx.typicalSubscription());
       h.assert(
-        !proxyNames(out.proxies).some((name) => name.includes('0.3x') || name.includes('0.5倍')),
-        '低倍率节点应被过滤',
+        !proxyNames(out.proxies).some((name) => /0\.1x|x0\.01|0\.3x|0\.5倍/.test(name)),
+        '两个指定倍率及原过滤范围内的节点应被过滤',
       );
-      h.assert(!groupByName(out['proxy-groups'], '低倍率节点'), '不应生成低倍率组');
+      for (const { name } of splitLowRateGroups) {
+        h.assert(!out['proxy-groups'].some((g) => g.name.startsWith(name)), `不应生成 ${name} 或子组`);
+      }
       h.assert(groupByName(out['proxy-groups'], '日本'), '日本组仍应存在');
     }),
   );
   h.test('生成高低倍率组=false → 不生成高低倍率组，节点按地区归类', () =>
     withOptions(api, { 生成高低倍率组: false }, () => {
       const out = api.main(fx.typicalSubscription());
-      h.assert(!groupByName(out['proxy-groups'], '低倍率节点'), '不应生成低倍率组');
+      for (const { name, proxyName, region } of splitLowRateGroups) {
+        h.assert(!out['proxy-groups'].some((g) => g.name.startsWith(name)), `不应生成 ${name} 或子组`);
+        h.assert(groupByName(out['proxy-groups'], region).proxies.includes(proxyName), `${proxyName} 应保留地区归类`);
+      }
       h.assert(!groupByName(out['proxy-groups'], '高倍率节点'), '不应生成高倍率组');
       h.assert(
         proxyNames(out.proxies).some((n) => n.includes('0.3x')),
@@ -697,6 +726,16 @@ function runIntegrationTests(h, api, fx, loadScript, script) {
   });
   // Concord 版地区组额外嵌套 Smart 组（type: smart），按脚本能力决定是否注册用例
   if (script.meta.smart) {
+    h.test('两个指定倍率组分别生成 Smart 组', () => {
+      const groups = api.main(fx.typicalSubscription())['proxy-groups'];
+      for (const { name, proxyName } of splitLowRateGroups) {
+        const smartName = `${name}-智能选择`;
+        const smart = groupByName(groups, smartName);
+        h.assertEqual(groupByName(groups, name).proxies[0], smartName, `${name} 应默认选中 Smart 组`);
+        h.assertEqual(smart?.type, 'smart', smartName);
+        h.assertDeep(smart.proxies, [proxyName], `${smartName} 仅包含对应倍率节点`);
+      }
+    });
     h.test('生成地区智能选择组=true → Smart 组嵌套进地区组并作为默认选中项', () => {
       const out = api.main(fx.minimalSubscription());
       const groups = out['proxy-groups'];
@@ -846,7 +885,7 @@ function runIntegrationTests(h, api, fx, loadScript, script) {
         h.assert(opts.includes(region), `${region} 应注册到 Bettbox 第一页`);
       }
       h.assert(!opts.includes('其他节点'), '其他节点不应注册开关');
-      for (const name of ['低倍率节点', '高倍率节点', '家宽节点']) {
+      for (const name of [...splitLowRateGroups.map((g) => g.name), '高倍率节点', '家宽节点']) {
         h.assert(!opts.includes(name), `${name} 不应注册到第一页`);
       }
       const firstRegion = Math.min(...regions.map((name) => opts.indexOf(name)));
@@ -864,7 +903,9 @@ function runIntegrationTests(h, api, fx, loadScript, script) {
         groupByName(out['proxy-groups'], '其他节点').proxies.includes('🇭🇰 香港 01 | 中转'),
         '全部地区关闭后节点应归入其他节点',
       );
-      h.assert(names.includes('低倍率节点'), '低倍率组不受地区开关控制');
+      for (const { name } of splitLowRateGroups) {
+        h.assert(names.includes(name), `${name} 不受地区开关控制`);
+      }
       h.assert(names.includes('高倍率节点'), '高倍率组不受地区开关控制');
       h.assert(
         api.main(fx.homeBroadbandSubscription())['proxy-groups'].some((g) => g.name === '家宽节点'),

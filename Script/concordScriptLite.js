@@ -36,7 +36,7 @@ const ruleOptionsEnable = {
   生成地区自动选择组: true, // 是否生成地区自动选择策略组
   生成地区智能选择组: true, // 是否生成地区智能选择策略组
   隐藏地区手动选择组: false, // 是否隐藏地区手动选择策略组
-  生成高低倍率组: true, // 是否生成低倍率/高倍率策略组
+  生成高低倍率组: true, // 是否生成 0.1x、0.01x 及高倍率策略组
   生成家宽节点组: true, // 是否生成家宽（住宅/原生 IP）节点策略组
   分流组添加所有节点: false, // 是否为分流策略组添加所有节点
   过滤低倍率节点: false, // 是否过滤低倍率节点
@@ -172,14 +172,21 @@ const regionDefinitions = [
 ];
 
 // 定义倍率策略组
-const lowRateGroupName = '低倍率节点';
 const highRateGroupName = '高倍率节点';
+
+// 保留“过滤低倍率节点”开关原有的匹配范围。
+const lowRateFilterRegex =
+  /^(?!.*(?:剩|期)).*(?:(?<![\d.])0(\.[0-5]|[*×✕✖⨯⨉x倍]))|(?:[*×✕✖⨯⨉x]0)|^(?!.*(?:客户端|软件)).*下载|低倍|免费|实验性|(?<![A-Za-z])free(?![A-Za-z])/i;
 
 const rateNodeGroupDefinitions = [
   {
-    name: lowRateGroupName,
-    regex:
-      /^(?!.*(?:剩|期)).*(?:(?<![\d.])0(\.[0-5]|[*×✕✖⨯⨉x倍]))|(?:[*×✕✖⨯⨉x]0)|^(?!.*(?:客户端|软件)).*下载|低倍|免费|实验性|(?<![A-Za-z])free(?![A-Za-z])/i,
+    name: '0.1x 节点',
+    regex: /(?:(?:^|[^\d.])0\.10*\s*[*×✕✖⨯⨉x倍]|[*×✕✖⨯⨉x]\s*0\.10*)(?:$|[^A-Za-z\d.])/i,
+    icon: `${iconBaseUrl}Available.svg`,
+  },
+  {
+    name: '0.01x 节点',
+    regex: /(?:(?:^|[^\d.])0\.010*\s*[*×✕✖⨯⨉x倍]|[*×✕✖⨯⨉x]\s*0\.010*)(?:$|[^A-Za-z\d.])/i,
     icon: `${iconBaseUrl}Available.svg`,
   },
   {
@@ -562,8 +569,7 @@ function filterAndNormalizeProxies(config) {
     const matchableName = toMatchableName(proxy.name);
     const matchedNodeGroups = getMatchedNodeGroups(proxy.name);
     const isRateFiltered =
-      (filterLowRateProxiesEnabled &&
-        matchedNodeGroups.some((nodeGroupDef) => nodeGroupDef.name === lowRateGroupName)) ||
+      (filterLowRateProxiesEnabled && lowRateFilterRegex.test(matchableName)) ||
       (filterHighRateProxiesEnabled &&
         matchedNodeGroups.some((nodeGroupDef) => nodeGroupDef.name === highRateGroupName));
 

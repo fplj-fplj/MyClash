@@ -436,7 +436,8 @@ proxies_default:
         '美国',
         '新加坡',
         '台湾',
-        '低倍率节点',
+        '0.1x 节点',
+        '0.01x 节点',
         '高倍率节点',
         '家宽节点',
         '其他节点',
@@ -457,7 +458,8 @@ proxies_direct:
         '美国',
         '新加坡',
         '台湾',
-        '低倍率节点',
+        '0.1x 节点',
+        '0.01x 节点',
         '高倍率节点',
         '家宽节点',
         '其他节点',
@@ -475,10 +477,10 @@ US_filter:
   }
 SG_filter: &SG_filter { filter: '(?i)(🇸🇬|新加坡|狮城|(?<![A-Za-z])SGP?(?![A-Za-z])|singapore)' }
 TW_filter: &TW_filter { filter: '(?i)(🇹🇼|台湾|台北|高雄|(?<![A-Za-z])TWN?(?![A-Za-z])|taiwan)' }
-low_filter:
-  &low_filter {
-    filter: '(?i)(^(?!.*(?:剩|期)).*(?:(?<![\d.])0(\.[0-5]|[*×✕✖⨯⨉x倍]))|(?:[*×✕✖⨯⨉x]0)|^(?!.*(?:客户端|软件)).*下载|低倍|免费|实验性|(?<![A-Za-z])free(?![A-Za-z]))',
-  }
+rate_0_1_filter:
+  &rate_0_1_filter { filter: '(?i)(?:(?:^|[^\d.])0\.10*\s*[*×✕✖⨯⨉x倍]|[*×✕✖⨯⨉x]\s*0\.10*)(?:$|[^A-Za-z\d.])' }
+rate_0_01_filter:
+  &rate_0_01_filter { filter: '(?i)(?:(?:^|[^\d.])0\.010*\s*[*×✕✖⨯⨉x倍]|[*×✕✖⨯⨉x]\s*0\.010*)(?:$|[^A-Za-z\d.])' }
 high_filter:
   &high_filter {
     filter: '(?i)(?:[*×✕✖⨯⨉x](?:[2-9]\d*|[1-9]\d+)(?:\.\d+)?)|(?:(?<![\d.])(?:[2-9]\d*|[1-9]\d+)(?:\.\d+)?(?:倍|[*×✕✖⨯⨉x]))',
@@ -500,7 +502,8 @@ proxy-groups:
         '美国',
         '新加坡',
         '台湾',
-        '低倍率节点',
+        '0.1x 节点',
+        '0.01x 节点',
         '高倍率节点',
         '家宽节点',
         '手动选择',
@@ -671,13 +674,21 @@ proxy-groups:
   - name: '台湾-自动选择'
     <<: [*group_common_auto, *TW_filter]
 
-  - name: '低倍率节点'
-    <<: [*group_common_select, *low_filter]
+  - name: '0.1x 节点'
+    <<: [*group_common_select, *rate_0_1_filter]
     include-all: true
-    proxies: ['低倍率节点-自动选择']
+    proxies: ['0.1x 节点-自动选择']
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Available.svg'
-  - name: '低倍率节点-自动选择'
-    <<: [*group_common_auto, *low_filter]
+  - name: '0.1x 节点-自动选择'
+    <<: [*group_common_auto, *rate_0_1_filter]
+
+  - name: '0.01x 节点'
+    <<: [*group_common_select, *rate_0_01_filter]
+    include-all: true
+    proxies: ['0.01x 节点-自动选择']
+    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Available.svg'
+  - name: '0.01x 节点-自动选择'
+    <<: [*group_common_auto, *rate_0_01_filter]
 
   - name: '高倍率节点'
     <<: [*group_common_select, *high_filter]
