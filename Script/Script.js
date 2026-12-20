@@ -185,12 +185,12 @@ const rateNodeGroupDefinitions = [
   {
     name: '0.1x 节点',
     regex: /(?:(?:^|[^\d.])0\.10*\s*[*×✕✖⨯⨉x倍]|[*×✕✖⨯⨉x]\s*0\.10*)(?:$|[^A-Za-z\d.])/i,
-    icon: `${iconBaseUrl}Available.svg`,
+    icon: `${iconBaseUrl}Smart.svg`,
   },
   {
     name: '0.01x 节点',
     regex: /(?:(?:^|[^\d.])0\.010*\s*[*×✕✖⨯⨉x倍]|[*×✕✖⨯⨉x]\s*0\.010*)(?:$|[^A-Za-z\d.])/i,
-    icon: `${iconBaseUrl}Available.svg`,
+    icon: `${iconBaseUrl}Smart.svg`,
   },
   {
     name: highRateGroupName,
@@ -802,6 +802,15 @@ function buildFunctionalGroups(filteredProxies, generatedNodeGroups, customInfo)
   const selectNodeGroupNames = generatedNodeGroups.filter((g) => g.type === 'select').map((g) => g.name);
   const baseGroupNames = baseGroups.filter((g) => ruleOptionsEnable[g.name]).map((g) => g.name);
   const customNodeGroupNames = customNodeGroup ? [customNodeGroup.name] : [];
+  const preferredRateGroupNames = new Set(['0.1x 节点', '0.01x 节点']);
+  const regionGroupNames = new Set(regionDefinitions.map((region) => region.name));
+  const manualGroupNames = baseGroupNames.filter((name) => name === '手动选择');
+  const remainingBaseGroupNames = baseGroupNames.filter((name) => name !== '手动选择');
+  const preferredRateGroups = selectNodeGroupNames.filter((name) => preferredRateGroupNames.has(name));
+  const regionGroups = selectNodeGroupNames.filter((name) => regionGroupNames.has(name));
+  const remainingNodeGroups = selectNodeGroupNames.filter(
+    (name) => !preferredRateGroupNames.has(name) && !regionGroupNames.has(name),
+  );
 
   const chainGroup =
     chainEnabled && customNodeGroup
@@ -866,7 +875,14 @@ function buildFunctionalGroups(filteredProxies, generatedNodeGroups, customInfo)
   functionalGroups.push({
     ...selectBaseOption,
     name: '默认代理',
-    proxies: [...selectNodeGroupNames, ...baseGroupNames, ...customNodeGroupNames],
+    proxies: [
+      ...manualGroupNames,
+      ...preferredRateGroups,
+      ...regionGroups,
+      ...remainingNodeGroups,
+      ...remainingBaseGroupNames,
+      ...customNodeGroupNames,
+    ],
     icon: `${iconBaseUrl}Proxy.svg`,
   });
 
@@ -883,9 +899,12 @@ function buildFunctionalGroups(filteredProxies, generatedNodeGroups, customInfo)
         ? ['REJECT', 'REJECT-DROP', 'PASS']
         : [
             '默认代理',
+            ...manualGroupNames,
+            ...preferredRateGroups,
+            ...regionGroups,
             ...customNodeGroupNames,
-            ...baseGroupNames,
-            ...selectNodeGroupNames,
+            ...remainingBaseGroupNames,
+            ...remainingNodeGroups,
             ...(addAllNodesToServiceGroupsEnabled ? allProxyNames : []),
             ...(svc.direct ? ['直连'] : []),
           ];

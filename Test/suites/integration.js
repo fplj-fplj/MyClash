@@ -658,6 +658,7 @@ function runIntegrationTests(h, api, fx, loadScript, script) {
       const autoName = `${name}-自动选择`;
       const auto = groupByName(groups, autoName);
       h.assertEqual(group?.type, 'select', name);
+      h.assert(group.icon?.endsWith('/Smart.svg'), name + ' should use the Smart icon');
       h.assert(
         group.proxies.includes(autoName) && group.proxies.includes(proxyName),
         `${name} 应包含对应自动选择组及节点`,
@@ -667,6 +668,23 @@ function runIntegrationTests(h, api, fx, loadScript, script) {
       h.assert(defaultGroup.proxies.includes(name), `默认代理应包含 ${name}`);
       h.assert(groupByName(groups, region).proxies.includes(proxyName), `${proxyName} 应保留地区归类`);
     }
+  });
+  h.test('默认代理与分流组按手动、倍率、地区顺序排列', () => {
+    const groups = api.main(fx.typicalSubscription())['proxy-groups'];
+    const regions = ['香港', '日本', '美国', '新加坡', '台湾'];
+    const assertOrder = (groupName, expectedNames) => {
+      const group = groupByName(groups, groupName);
+      h.assert(group, `缺少策略组 ${groupName}`);
+      let previousIndex = -1;
+      for (const name of expectedNames) {
+        const index = group.proxies.indexOf(name);
+        h.assert(index > previousIndex, `${groupName} 中 ${name} 应排在前一项之后`);
+        previousIndex = index;
+      }
+    };
+
+    assertOrder('默认代理', ['手动选择', '0.1x 节点', '0.01x 节点', ...regions]);
+    assertOrder('Google', ['默认代理', '手动选择', '0.1x 节点', '0.01x 节点', ...regions]);
   });
   h.test('过滤低倍率节点=true → 按原范围过滤并移除两个倍率组', () =>
     withOptions(api, { 过滤低倍率节点: true }, () => {

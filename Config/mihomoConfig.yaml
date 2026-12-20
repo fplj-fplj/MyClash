@@ -429,15 +429,15 @@ proxies_default:
       [
         '默认代理',
         '手动选择',
-        '自动选择',
-        '负载均衡',
+        '0.1x 节点',
+        '0.01x 节点',
         '香港',
         '日本',
         '美国',
         '新加坡',
         '台湾',
-        '0.1x 节点',
-        '0.01x 节点',
+        '自动选择',
+        '负载均衡',
         '高倍率节点',
         '家宽节点',
         '其他节点',
@@ -450,16 +450,16 @@ proxies_direct:
       [
         '默认代理',
         '手动选择',
-        '自动选择',
-        '负载均衡',
-        '直连',
+        '0.1x 节点',
+        '0.01x 节点',
         '香港',
         '日本',
         '美国',
         '新加坡',
         '台湾',
-        '0.1x 节点',
-        '0.01x 节点',
+        '自动选择',
+        '负载均衡',
+        '直连',
         '高倍率节点',
         '家宽节点',
         '其他节点',
@@ -497,16 +497,16 @@ proxy-groups:
     <<: *group_common_select
     proxies:
       [
+        '手动选择',
+        '0.1x 节点',
+        '0.01x 节点',
         '香港',
         '日本',
         '美国',
         '新加坡',
         '台湾',
-        '0.1x 节点',
-        '0.01x 节点',
         '高倍率节点',
         '家宽节点',
-        '手动选择',
         '自动选择',
         '负载均衡',
         '其他节点',
@@ -678,7 +678,7 @@ proxy-groups:
     <<: [*group_common_select, *rate_0_1_filter]
     include-all: true
     proxies: ['0.1x 节点-自动选择']
-    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Available.svg'
+    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg'
   - name: '0.1x 节点-自动选择'
     <<: [*group_common_auto, *rate_0_1_filter]
 
@@ -686,7 +686,7 @@ proxy-groups:
     <<: [*group_common_select, *rate_0_01_filter]
     include-all: true
     proxies: ['0.01x 节点-自动选择']
-    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Available.svg'
+    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg'
   - name: '0.01x 节点-自动选择'
     <<: [*group_common_auto, *rate_0_01_filter]
 
