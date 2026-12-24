@@ -909,7 +909,7 @@ function runIntegrationTests(h, api, fx, loadScript, script) {
       h.assertEqual(smart.timeout, 5000, 'Smart 组 timeout 应为 5000');
       h.assertEqual(smart['max-failed-times'], 3, 'Smart 组 max-failed-times 应为 3');
       h.assertEqual(smart['empty-fallback'], 'REJECT', 'Smart 组 empty-fallback 应为 REJECT');
-      h.assertEqual(smart.tolerance, 50, 'Smart 组 tolerance 应为 50');
+      h.assertEqual(smart.tolerance, 30, 'Smart 组 tolerance 应为 30');
       h.assertEqual(smart.lazy, true, 'Smart 组 lazy 应为 true');
       h.assertEqual(smart['exclude-type'], 'direct', 'Smart 组应排除 direct');
       h.assertEqual(smart.hidden, true, 'Smart 组应隐藏');
