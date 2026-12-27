@@ -375,6 +375,21 @@ proxy-groups:
     default-selected: '美国'
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg'
 
+  - name: 'Claude'
+    <<: [*group_common_select, *proxies_default]
+    default-selected: '美国'
+    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg'
+
+  - name: 'ChatGPT'
+    <<: [*group_common_select, *proxies_default]
+    default-selected: '美国'
+    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg'
+
+  - name: 'Gemini'
+    <<: [*group_common_select, *proxies_default]
+    default-selected: '美国'
+    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg'
+
   - name: 'Telegram'
     <<: [*group_common_select, *proxies_default]
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Telegram.svg'
@@ -525,10 +540,22 @@ rules:
 
   # 代理规则（非IP类）
   - RULE-SET,google,Google
+  - DOMAIN-SUFFIX,anthropic.com,Claude
+  - DOMAIN-SUFFIX,claude.ai,Claude
+  - DOMAIN-SUFFIX,claudeusercontent.com,Claude
+  - DOMAIN,cdn.usefathom.com,Claude
+  - DOMAIN-SUFFIX,intercom.io,Claude
+  - DOMAIN-SUFFIX,intercomcdn.com,Claude
+  - DOMAIN-SUFFIX,openai.com,ChatGPT
+  - DOMAIN-SUFFIX,chatgpt.com,ChatGPT
+  - DOMAIN-SUFFIX,oaistatic.com,ChatGPT
+  - DOMAIN-SUFFIX,oaiusercontent.com,ChatGPT
+  - DOMAIN-SUFFIX,gemini.google.com,Gemini
+  - DOMAIN-SUFFIX,bard.google.com,Gemini
+  - DOMAIN-SUFFIX,aistudio.google.com,Gemini
+  - DOMAIN-SUFFIX,ai.google.dev,Gemini
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,Gemini
   - RULE-SET,ai,AI
-  - DOMAIN,cdn.usefathom.com,AI
-  - DOMAIN-SUFFIX,intercom.io,AI
-  - DOMAIN-SUFFIX,intercomcdn.com,AI
   - RULE-SET,telegram,Telegram
   - RULE-SET,steam,Steam
   - RULE-SET,geolocation-!cn,默认代理

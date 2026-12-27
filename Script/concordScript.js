@@ -23,6 +23,9 @@ const ruleOptionsEnable = {
   YouTube: true, // YouTube视频平台
   Google: true, // Google服务
   AI: true, // 国外AI服务
+  Claude: true, // Claude 服务
+  ChatGPT: true, // ChatGPT 服务
+  Gemini: true, // Gemini 服务
   GitHub: true, // GitHub代码托管平台
   Microsoft: true, // Microsoft服务
   Apple: true, // Apple服务
@@ -456,6 +459,45 @@ const serviceConfigs = [
     ipRules: ['RULE-SET,google_ip,Google'],
   },
   {
+    name: 'Claude',
+    baseOption: selectBaseOption,
+    defaultSelected: '美国',
+    icon: `${iconBaseUrl}OpenAI.svg`,
+    rules: [
+      'DOMAIN-SUFFIX,anthropic.com,Claude',
+      'DOMAIN-SUFFIX,claude.ai,Claude',
+      'DOMAIN-SUFFIX,claudeusercontent.com,Claude',
+      'DOMAIN,cdn.usefathom.com,Claude',
+      'DOMAIN-SUFFIX,intercom.io,Claude',
+      'DOMAIN-SUFFIX,intercomcdn.com,Claude',
+    ],
+  },
+  {
+    name: 'ChatGPT',
+    baseOption: selectBaseOption,
+    defaultSelected: '美国',
+    icon: `${iconBaseUrl}OpenAI.svg`,
+    rules: [
+      'DOMAIN-SUFFIX,openai.com,ChatGPT',
+      'DOMAIN-SUFFIX,chatgpt.com,ChatGPT',
+      'DOMAIN-SUFFIX,oaistatic.com,ChatGPT',
+      'DOMAIN-SUFFIX,oaiusercontent.com,ChatGPT',
+    ],
+  },
+  {
+    name: 'Gemini',
+    baseOption: selectBaseOption,
+    defaultSelected: '美国',
+    icon: `${iconBaseUrl}Google.svg`,
+    rules: [
+      'DOMAIN-SUFFIX,gemini.google.com,Gemini',
+      'DOMAIN-SUFFIX,bard.google.com,Gemini',
+      'DOMAIN-SUFFIX,aistudio.google.com,Gemini',
+      'DOMAIN-SUFFIX,ai.google.dev,Gemini',
+      'DOMAIN-SUFFIX,generativelanguage.googleapis.com,Gemini',
+    ],
+  },
+  {
     name: 'AI',
     baseOption: selectBaseOption,
     defaultSelected: '美国',
@@ -467,12 +509,7 @@ const serviceConfigs = [
       },
     },
     icon: `${iconBaseUrl}OpenAI.svg`,
-    rules: [
-      'RULE-SET,ai,AI',
-      'DOMAIN,cdn.usefathom.com,AI',
-      'DOMAIN-SUFFIX,intercom.io,AI',
-      'DOMAIN-SUFFIX,intercomcdn.com,AI',
-    ],
+    rules: ['RULE-SET,ai,AI'],
   },
   {
     name: 'GitHub',

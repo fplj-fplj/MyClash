@@ -980,6 +980,24 @@ function runIntegrationTests(h, api, fx, loadScript, script) {
       h.assert(!out['rule-providers'].ai, 'ai 规则集应被移除');
     }),
   );
+  h.test('Claude/ChatGPT/Gemini 分流组 → 独立匹配并可分别关闭', () => {
+    const out = api.main(fx.minimalSubscription());
+    for (const [name, domain] of [
+      ['Claude', 'anthropic.com'],
+      ['ChatGPT', 'chatgpt.com'],
+      ['Gemini', 'gemini.google.com'],
+    ]) {
+      h.assert(groupByName(out['proxy-groups'], name), `${name} 组应生成`);
+      h.assert(out.rules.includes(`DOMAIN-SUFFIX,${domain},${name}`), `${name} 规则应指向独立分组`);
+    }
+    withOptions(api, { Claude: false, ChatGPT: false, Gemini: false }, () => {
+      const disabled = api.main(fx.minimalSubscription());
+      for (const name of ['Claude', 'ChatGPT', 'Gemini']) {
+        h.assert(!groupByName(disabled['proxy-groups'], name), `${name} 组关闭后不应生成`);
+        h.assert(!disabled.rules.some((rule) => rule.endsWith(`,${name}`)), `${name} 规则关闭后不应保留`);
+      }
+    });
+  });
   h.test('关闭手动选择基础组 → 默认代理不含手动选择', () =>
     withOptions(api, { 手动选择: false }, () => {
       const out = api.main(fx.minimalSubscription());

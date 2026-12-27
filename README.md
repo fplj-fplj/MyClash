@@ -8,7 +8,7 @@
 
 ## 特色功能
 
-- 🧩 **丰富的分流策略组**：内置 AI、YouTube、Google、Telegram、Steam、Netflix、Spotify 等常用分流组，可按需启用
+- 🧩 **丰富的分流策略组**：内置 Claude、ChatGPT、Gemini、AI、YouTube、Google、Telegram、Steam、Netflix、Spotify 等常用分流组，可按需启用
 - 🎨 **精美图标**：策略组采用精心绘制的 SVG 图标，支持无损缩放与高清渲染，任意尺寸下均保持清晰
 - 🌏 **地区节点自动分组**：自动识别香港、日本、美国、新加坡、台湾等地区，并生成对应策略组
 - 🧹 **节点智能整理**：自动补国旗、优化节点名称、过滤无效节点，并按倍率自动分类
@@ -65,6 +65,8 @@ FlClash 新版已切换为 Concord 内核，Concord 不读取的参数已从 con
 | 兼容     | 自动处理节点 hosts 映射及机场私有 DNS                                                                                                                                   |
 
 `0.1x 节点`和`0.01x 节点`按节点名称中标注的倍率分组，支持 `0.1x`、`x0.01`、`0.1倍` 等写法。
+
+AI 服务分流组默认独立启用，分别匹配 Claude（`anthropic.com`、`claude.ai`）、ChatGPT（`openai.com`、`chatgpt.com`）和 Gemini（`gemini.google.com`、Google AI Studio、Generative Language API）。`AI` 组继续保留，用于其他国外 AI 服务。脚本用户可在 `ruleOptionsEnable` 中分别关闭 `Claude`、`ChatGPT` 或 `Gemini`。
 
 ### 使用方法（脚本）
 
