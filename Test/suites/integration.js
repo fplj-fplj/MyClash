@@ -1122,6 +1122,13 @@ function runIntegrationTests(h, api, fx, loadScript, script) {
       h.assert(!out['rule-providers'].ai, 'ai 规则集应被移除');
     }),
   );
+  h.test('Claude、ChatGPT 和 Gemini 使用 Bettbox 托管模式的专属图标', () => {
+    const groups = api.main(fx.minimalSubscription())['proxy-groups'];
+    const base = 'https://cdn.jsdelivr.net/gh/appshubcc/Qure_Style_SVG@main/icon/svg/common/';
+    for (const [, name] of aiServices) {
+      h.assertEqual(groupByName(groups, name).icon, `${base}${name}.svg`, name);
+    }
+  });
   h.test('AI 专用规则优先于 Google 和通用 AI，OpenAI IP 不参与 DNS 匹配', () => {
     const out = api.main(fx.typicalSubscription());
     for (const [key, name] of aiServices) {

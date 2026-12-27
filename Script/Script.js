@@ -135,6 +135,8 @@ const directProxies = [
 
 // 图标 URL 公共前缀
 const iconBaseUrl = 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/';
+// Bettbox 可按此地址匹配托管模式内置图标。
+const qureIconBaseUrl = 'https://cdn.jsdelivr.net/gh/appshubcc/Qure_Style_SVG@main/icon/svg/common/';
 
 // 规则集 URL 公共前缀
 const ruleSetBaseUrl = 'https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/';
@@ -382,7 +384,7 @@ const serviceConfigs = [
         'path-in-bundle': 'geo/geosite/anthropic.mrs',
       },
     },
-    icon: `${iconBaseUrl}Smart.svg`,
+    icon: `${qureIconBaseUrl}Claude.svg`,
     rules: [
       'RULE-SET,anthropic,Claude',
       'DOMAIN,cdn.usefathom.com,Claude',
@@ -408,7 +410,7 @@ const serviceConfigs = [
         'path-in-bundle': 'geo/geoip/openai.mrs',
       },
     },
-    icon: `${iconBaseUrl}OpenAI.svg`,
+    icon: `${qureIconBaseUrl}ChatGPT.svg`,
     rules: ['RULE-SET,openai,ChatGPT'],
     ipRules: ['RULE-SET,openai_ip,ChatGPT'],
   },
@@ -424,7 +426,7 @@ const serviceConfigs = [
         'path-in-bundle': 'geo/geosite/google-gemini.mrs',
       },
     },
-    icon: `${iconBaseUrl}Google.svg`,
+    icon: `${qureIconBaseUrl}Gemini.svg`,
     rules: ['RULE-SET,google-gemini,Gemini'],
   },
   {
