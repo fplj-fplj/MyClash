@@ -66,7 +66,15 @@ FlClash 新版已切换为 Concord 内核，Concord 不读取的参数已从 con
 
 `0.1x 节点`和`0.01x 节点`按节点名称中标注的倍率分组，支持 `0.1x`、`x0.01`、`0.1倍` 等写法。
 
-AI 服务分流组默认独立启用，分别匹配 Claude（`anthropic.com`、`claude.ai`）、ChatGPT（`openai.com`、`chatgpt.com`）和 Gemini（`gemini.google.com`、Google AI Studio、Generative Language API）。`AI` 组继续保留，用于其他国外 AI 服务。脚本用户可在 `ruleOptionsEnable` 中分别关闭 `Claude`、`ChatGPT` 或 `Gemini`。
+全量版和精简版均默认启用三个独立分组。各组优先于 Google 和通用 AI 规则匹配，专用域名规则集的 DNS 查询也通过对应分组发出。
+
+| 分组 | 规则集与覆盖范围 |
+| --- | --- |
+| Claude | `anthropic`，另含上游指定的 Fathom 和 Intercom 组件域名。其他网站访问这些共享域名时也会走此组 |
+| ChatGPT | `openai` 域名和 IP 规则集，包含 OpenAI API、ChatGPT 和 Sora |
+| Gemini | `google-gemini`，包含 Gemini、AI Studio、NotebookLM 和相关 API |
+
+脚本用户可在 `ruleOptionsEnable` 中分别关闭 `Claude`、`ChatGPT` 或 `Gemini`。关闭后，流量按后续规则匹配。原有 `AI` 组继续处理其他国外 AI 服务。
 
 ### 使用方法（脚本）
 

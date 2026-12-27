@@ -2,7 +2,7 @@
 #  mihomo配置（精简版）
 #  作者：AIsouler
 #  原仓库：https://github.com/AIsouler/MyClash
-#  配置链接：https://raw.githubusercontent.com/AIsouler/MyClash/main/Config/mihomoConfigLite.yaml
+#  配置链接：https://raw.githubusercontent.com/fplj-fplj/MyClash/main/Config/mihomoConfigLite.yaml
 #  友情推荐，非常好用、省电且内存占用低的代理软件：https://github.com/appshubcc/Bettbox
 #  ---------------------
 
@@ -91,6 +91,9 @@ dns:
   nameserver-policy:
     '*': 'system'
     'rule-set:private': 'system'
+    'rule-set:anthropic': ['1.1.1.1#Claude', 'https://dns.google/dns-query#Claude']
+    'rule-set:openai': ['1.1.1.1#ChatGPT', 'https://dns.google/dns-query#ChatGPT']
+    'rule-set:google-gemini': ['1.1.1.1#Gemini', 'https://dns.google/dns-query#Gemini']
     'rule-set:cn': *chinaDNS
   direct-nameserver: *chinaDNS
   direct-nameserver-follow-policy: true
@@ -182,6 +185,26 @@ rule-providers:
 
   # --- 代理规则集 ---
 
+  anthropic:
+    <<: *rule_providers_domain
+    url: 'https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/anthropic.mrs'
+    path: './ruleset/anthropic.mrs'
+    path-in-bundle: 'geo/geosite/anthropic.mrs'
+  openai:
+    <<: *rule_providers_domain
+    url: 'https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/openai.mrs'
+    path: './ruleset/openai.mrs'
+    path-in-bundle: 'geo/geosite/openai.mrs'
+  openai_ip:
+    <<: *rule_providers_ip
+    url: 'https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geoip/openai.mrs'
+    path: './ruleset/openai_ip.mrs'
+    path-in-bundle: 'geo/geoip/openai.mrs'
+  google-gemini:
+    <<: *rule_providers_domain
+    url: 'https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google-gemini.mrs'
+    path: './ruleset/google-gemini.mrs'
+    path-in-bundle: 'geo/geosite/google-gemini.mrs'
   google:
     <<: *rule_providers_domain
     url: 'https://fastly.jsdelivr.net/gh/appshubcc/bett-rules@meta/geo/geosite/google.mrs'
@@ -366,19 +389,10 @@ proxy-groups:
   - name: '自动选择'
     <<: *group_common_auto
 
-  - name: 'Google'
-    <<: [*group_common_select, *proxies_default]
-    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg'
-
-  - name: 'AI'
-    <<: [*group_common_select, *proxies_default]
-    default-selected: '美国'
-    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg'
-
   - name: 'Claude'
     <<: [*group_common_select, *proxies_default]
     default-selected: '美国'
-    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg'
+    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Smart.svg'
 
   - name: 'ChatGPT'
     <<: [*group_common_select, *proxies_default]
@@ -389,6 +403,15 @@ proxy-groups:
     <<: [*group_common_select, *proxies_default]
     default-selected: '美国'
     icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg'
+
+  - name: 'Google'
+    <<: [*group_common_select, *proxies_default]
+    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/Google.svg'
+
+  - name: 'AI'
+    <<: [*group_common_select, *proxies_default]
+    default-selected: '美国'
+    icon: 'https://fastly.jsdelivr.net/gh/AIsouler/MyClash@main/Icons/svg/OpenAI.svg'
 
   - name: 'Telegram'
     <<: [*group_common_select, *proxies_default]
@@ -516,22 +539,13 @@ rules:
   # - AND,((NETWORK,UDP),(DST-PORT,443),(NOT,((OR,((RULE-SET,cn),(RULE-SET,cn_ip,no-resolve)))))),REJECT
 
   # 代理规则（非IP类）
-  - RULE-SET,google,Google
-  - DOMAIN-SUFFIX,anthropic.com,Claude
-  - DOMAIN-SUFFIX,claude.ai,Claude
-  - DOMAIN-SUFFIX,claudeusercontent.com,Claude
+  - RULE-SET,anthropic,Claude
   - DOMAIN,cdn.usefathom.com,Claude
   - DOMAIN-SUFFIX,intercom.io,Claude
   - DOMAIN-SUFFIX,intercomcdn.com,Claude
-  - DOMAIN-SUFFIX,openai.com,ChatGPT
-  - DOMAIN-SUFFIX,chatgpt.com,ChatGPT
-  - DOMAIN-SUFFIX,oaistatic.com,ChatGPT
-  - DOMAIN-SUFFIX,oaiusercontent.com,ChatGPT
-  - DOMAIN-SUFFIX,gemini.google.com,Gemini
-  - DOMAIN-SUFFIX,bard.google.com,Gemini
-  - DOMAIN-SUFFIX,aistudio.google.com,Gemini
-  - DOMAIN-SUFFIX,ai.google.dev,Gemini
-  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,Gemini
+  - RULE-SET,openai,ChatGPT
+  - RULE-SET,google-gemini,Gemini
+  - RULE-SET,google,Google
   - RULE-SET,ai,AI
   - RULE-SET,telegram,Telegram
   - RULE-SET,steam,Steam
@@ -542,6 +556,7 @@ rules:
   - RULE-SET,private_ip,DIRECT
 
   # IP规则（代理）
+  - RULE-SET,openai_ip,ChatGPT
   - RULE-SET,google_ip,Google
   - RULE-SET,telegram_ip,Telegram
   - RULE-SET,steam_ip,Steam

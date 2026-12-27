@@ -670,7 +670,13 @@ function runIntegrationTests(h, api, fx, loadScript, script) {
   // ---------------- 分流组 DNS 策略 ----------------
   h.section('集成测试 · 分流组 DNS 策略');
   // 各分流组的域名规则集 → nameserver-policy 键名与对应分流策略组
+  const aiServices = [
+    ['anthropic', 'Claude'],
+    ['openai', 'ChatGPT'],
+    ['google-gemini', 'Gemini'],
+  ];
   const splitGroupDomainProviders = [
+    ...aiServices,
     ['youtube', 'YouTube'],
     ['google', 'Google'],
     ['ai', 'AI'],
@@ -770,7 +776,10 @@ function runIntegrationTests(h, api, fx, loadScript, script) {
         '极简国内外分流模式策略组应仅保留 GLOBAL、默认代理、自动选择和直连',
       );
       h.assert(!out.dns['fake-ip-filter'].includes('rule-set:googlefcm'), '不应注入 FCM fake-IP 规则');
-      h.assert(!out.rules.some((rule) => /,(Google|AI|Telegram|Steam|AdBlock)$/.test(rule)), '不应生成分流规则');
+      h.assert(
+        !out.rules.some((rule) => /,(Claude|ChatGPT|Gemini|Google|AI|Telegram|Steam|AdBlock)$/.test(rule)),
+        '不应生成分流规则',
+      );
     }),
   );
   h.test('过滤高倍率节点=true → 移除高倍率节点及组', () =>
@@ -1113,24 +1122,39 @@ function runIntegrationTests(h, api, fx, loadScript, script) {
       h.assert(!out['rule-providers'].ai, 'ai 规则集应被移除');
     }),
   );
-  h.test('Claude/ChatGPT/Gemini 分流组 → 独立匹配并可分别关闭', () => {
-    const out = api.main(fx.minimalSubscription());
-    for (const [name, domain] of [
-      ['Claude', 'anthropic.com'],
-      ['ChatGPT', 'chatgpt.com'],
-      ['Gemini', 'gemini.google.com'],
-    ]) {
-      h.assert(groupByName(out['proxy-groups'], name), `${name} 组应生成`);
-      h.assert(out.rules.includes(`DOMAIN-SUFFIX,${domain},${name}`), `${name} 规则应指向独立分组`);
+  h.test('AI 专用规则优先于 Google 和通用 AI，OpenAI IP 不参与 DNS 匹配', () => {
+    const out = api.main(fx.typicalSubscription());
+    for (const [key, name] of aiServices) {
+      const index = out.rules.indexOf(`RULE-SET,${key},${name}`);
+      h.assert(
+        index >= 0 &&
+          index < out.rules.indexOf('RULE-SET,google,Google') &&
+          index < out.rules.indexOf('RULE-SET,ai,AI'),
+        name,
+      );
+      h.assertEqual(groupByName(out['proxy-groups'], name)['default-selected'], '美国');
+      h.assert(out['rule-providers'][key].url.endsWith('/geosite/' + key + '.mrs'), key);
     }
-    withOptions(api, { Claude: false, ChatGPT: false, Gemini: false }, () => {
-      const disabled = api.main(fx.minimalSubscription());
-      for (const name of ['Claude', 'ChatGPT', 'Gemini']) {
-        h.assert(!groupByName(disabled['proxy-groups'], name), `${name} 组关闭后不应生成`);
-        h.assert(!disabled.rules.some((rule) => rule.endsWith(`,${name}`)), `${name} 规则关闭后不应保留`);
-      }
-    });
+    h.assert(out.rules.includes('RULE-SET,openai_ip,ChatGPT'), '应匹配 OpenAI IP');
+    h.assertEqual(out['rule-providers'].openai_ip.behavior, 'ipcidr');
+    h.assert(!('rule-set:openai_ip' in out.dns['nameserver-policy']), 'IP 规则不参与 DNS');
+    h.assert(out.rules.includes('DOMAIN-SUFFIX,intercom.io,Claude'), 'Claude 组件应跟随 Claude');
   });
+  for (const [key, name] of aiServices) {
+    h.test(`单独关闭 ${name} 后清理规则和 DNS，保留其他 AI 组`, () =>
+      withOptions(api, { [name]: false }, () => {
+        const out = api.main(fx.minimalSubscription());
+        h.assert(!groupByName(out['proxy-groups'], name), name);
+        h.assert(!out.rules.some((rule) => rule.endsWith(',' + name)), name);
+        h.assert(!(key in out['rule-providers']), key);
+        h.assert(!('rule-set:' + key in out.dns['nameserver-policy']), key);
+        if (name === 'ChatGPT') h.assert(!out['rule-providers'].openai_ip, '不应保留 OpenAI IP 规则集');
+        for (const [otherKey, otherName] of [...aiServices, ['ai', 'AI']]) {
+          if (otherName !== name) h.assert(out.rules.includes(`RULE-SET,${otherKey},${otherName}`), otherName);
+        }
+      }),
+    );
+  }
   h.test('关闭手动选择基础组 → 默认代理不含手动选择', () =>
     withOptions(api, { 手动选择: false }, () => {
       const out = api.main(fx.minimalSubscription());

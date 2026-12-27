@@ -2,7 +2,7 @@
  * concord配置覆写脚本（全量版）
  * 作者：AIsouler
  * 源仓库：https://github.com/AIsouler/MyClash
- * 脚本链接：https://raw.githubusercontent.com/AIsouler/MyClash/main/Script/concordScript.js
+ * 脚本链接：https://raw.githubusercontent.com/fplj-fplj/MyClash/main/Script/concordScript.js
  */
 
 // --- 静态配置区域 ---
@@ -21,11 +21,11 @@ const ruleOptionsEnable = {
   // 以下为分流策略配置
   FCM: true, // GoogleFCM服务
   YouTube: true, // YouTube视频平台
+  Claude: true, // Claude 与 Anthropic 服务
+  ChatGPT: true, // ChatGPT 与 OpenAI 服务
+  Gemini: true, // Gemini 与 Google AI 服务
   Google: true, // Google服务
-  AI: true, // 国外AI服务
-  Claude: true, // Claude 服务
-  ChatGPT: true, // ChatGPT 服务
-  Gemini: true, // Gemini 服务
+  AI: true, // 其他国外 AI 服务
   GitHub: true, // GitHub代码托管平台
   Microsoft: true, // Microsoft服务
   Apple: true, // Apple服务
@@ -200,9 +200,9 @@ const regionDefinitions = [
 // 定义倍率策略组
 const highRateGroupName = '高倍率节点';
 
-// 保留“过滤低倍率节点”开关原有的匹配范围。
+// 低倍率过滤独立于两个倍率组，避免把 x0.8 等误判为零倍率。
 const lowRateFilterRegex =
-  /^(?!.*(?:剩|期)).*(?:(?<![\d.])0(\.[0-5]|[*×✕✖⨯⨉x倍]))|(?:[*×✕✖⨯⨉x]0)|^(?!.*(?:客户端|软件)).*下载|低倍|免费|实验性|(?<![A-Za-z])free(?![A-Za-z])/i;
+  /^(?!.*(?:剩|期)).*(?:(?<![\d.])0(\.[0-5]|[*×✕✖⨯⨉x倍]))|(?:[*×✕✖⨯⨉x]0(?!\.))|^(?!.*(?:客户端|软件)).*下载|低倍|免费|实验性|(?<![A-Za-z])free(?![A-Za-z])/i;
 
 const rateNodeGroupDefinitions = [
   {
@@ -348,7 +348,7 @@ const urlTestBaseOption = {
   type: 'url-test',
   interval: 600,
   lazy: true,
-  tolerance: 50,
+  tolerance: 30,
   'exclude-type': 'direct',
   icon: `${iconBaseUrl}Auto.svg`,
   hidden: true,
@@ -432,6 +432,59 @@ const serviceConfigs = [
     rules: ['RULE-SET,youtube,YouTube'],
   },
   {
+    name: 'Claude',
+    baseOption: selectBaseOption,
+    defaultSelected: '美国',
+    providers: {
+      anthropic: {
+        ...domainRuleProviderBase,
+        url: `${ruleSetBaseUrl}geosite/anthropic.mrs`,
+        path: './ruleset/anthropic.mrs',
+      },
+    },
+    icon: `${iconBaseUrl}Smart.svg`,
+    rules: [
+      'RULE-SET,anthropic,Claude',
+      'DOMAIN,cdn.usefathom.com,Claude',
+      'DOMAIN-SUFFIX,intercom.io,Claude',
+      'DOMAIN-SUFFIX,intercomcdn.com,Claude',
+    ],
+  },
+  {
+    name: 'ChatGPT',
+    baseOption: selectBaseOption,
+    defaultSelected: '美国',
+    providers: {
+      openai: {
+        ...domainRuleProviderBase,
+        url: `${ruleSetBaseUrl}geosite/openai.mrs`,
+        path: './ruleset/openai.mrs',
+      },
+      openai_ip: {
+        ...ipCidrRuleProviderBase,
+        url: `${ruleSetBaseUrl}geoip/openai.mrs`,
+        path: './ruleset/openai_ip.mrs',
+      },
+    },
+    icon: `${iconBaseUrl}OpenAI.svg`,
+    rules: ['RULE-SET,openai,ChatGPT'],
+    ipRules: ['RULE-SET,openai_ip,ChatGPT'],
+  },
+  {
+    name: 'Gemini',
+    baseOption: selectBaseOption,
+    defaultSelected: '美国',
+    providers: {
+      'google-gemini': {
+        ...domainRuleProviderBase,
+        url: `${ruleSetBaseUrl}geosite/google-gemini.mrs`,
+        path: './ruleset/google-gemini.mrs',
+      },
+    },
+    icon: `${iconBaseUrl}Google.svg`,
+    rules: ['RULE-SET,google-gemini,Gemini'],
+  },
+  {
     name: 'Google',
     baseOption: selectBaseOption,
     providers: {
@@ -449,45 +502,6 @@ const serviceConfigs = [
     icon: `${iconBaseUrl}Google.svg`,
     rules: ['RULE-SET,google,Google'],
     ipRules: ['RULE-SET,google_ip,Google'],
-  },
-  {
-    name: 'Claude',
-    baseOption: selectBaseOption,
-    defaultSelected: '美国',
-    icon: `${iconBaseUrl}OpenAI.svg`,
-    rules: [
-      'DOMAIN-SUFFIX,anthropic.com,Claude',
-      'DOMAIN-SUFFIX,claude.ai,Claude',
-      'DOMAIN-SUFFIX,claudeusercontent.com,Claude',
-      'DOMAIN,cdn.usefathom.com,Claude',
-      'DOMAIN-SUFFIX,intercom.io,Claude',
-      'DOMAIN-SUFFIX,intercomcdn.com,Claude',
-    ],
-  },
-  {
-    name: 'ChatGPT',
-    baseOption: selectBaseOption,
-    defaultSelected: '美国',
-    icon: `${iconBaseUrl}OpenAI.svg`,
-    rules: [
-      'DOMAIN-SUFFIX,openai.com,ChatGPT',
-      'DOMAIN-SUFFIX,chatgpt.com,ChatGPT',
-      'DOMAIN-SUFFIX,oaistatic.com,ChatGPT',
-      'DOMAIN-SUFFIX,oaiusercontent.com,ChatGPT',
-    ],
-  },
-  {
-    name: 'Gemini',
-    baseOption: selectBaseOption,
-    defaultSelected: '美国',
-    icon: `${iconBaseUrl}Google.svg`,
-    rules: [
-      'DOMAIN-SUFFIX,gemini.google.com,Gemini',
-      'DOMAIN-SUFFIX,bard.google.com,Gemini',
-      'DOMAIN-SUFFIX,aistudio.google.com,Gemini',
-      'DOMAIN-SUFFIX,ai.google.dev,Gemini',
-      'DOMAIN-SUFFIX,generativelanguage.googleapis.com,Gemini',
-    ],
   },
   {
     name: 'AI',
